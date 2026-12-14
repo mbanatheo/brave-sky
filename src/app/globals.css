@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+:root {
+  --brave-forest: #153628;
+  --brave-forest-deep: #0f281d;
+  --brave-forest-card: #1d4434;
+  --brave-lime: #cbe86b;
+  --brave-lime-hover: #bce04b;
+  --brave-cream: #f5f7f2;
+  --brave-surface: #ffffff;
+  --brave-ink: #13251d;
+  --brave-muted: #52665c;
+  --brave-border: rgba(19, 37, 29, 0.12);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--brave-cream);
+  color: var(--brave-ink);
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family:
+    Georgia,
+    "Times New Roman",
+    Times,
+    serif;
+}
