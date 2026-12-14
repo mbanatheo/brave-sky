@@ -5,10 +5,16 @@ import { useRouter } from "next/navigation";
 import { Loader2, LogOut } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
+interface SignOutButtonProps {
+  redirectTo?: string;
+}
+
 /**
- * Signs out the active Supabase session and returns to /clients/login.
+ * Signs out the active Supabase session and returns to the specified login route.
  */
-export function SignOutButton() {
+export function SignOutButton({
+  redirectTo = "/clients/login",
+}: SignOutButtonProps) {
   const router = useRouter();
   const [isSigningOut, setIsSigningOut] = useState(false);
 
@@ -17,7 +23,7 @@ export function SignOutButton() {
     try {
       const supabase = createClient();
       await supabase.auth.signOut();
-      router.push("/clients/login");
+      router.push(redirectTo);
       router.refresh();
     } finally {
       setIsSigningOut(false);

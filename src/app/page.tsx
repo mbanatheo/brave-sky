@@ -172,10 +172,24 @@ export default function HomePage() {
             <CheckCircle2 className="h-4 w-4 text-[#cbe86b]" />
             <span>© 2026 BRAVE SKY. All rights reserved.</span>
           </div>
-          <span>
-            Admissions and visa decisions are made by the relevant institutions
-            and authorities.
-          </span>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link
+              href="/clients/login"
+              className="hover:text-white underline underline-offset-4"
+            >
+              Client login
+            </Link>
+            <Link
+              href="/admin/login"
+              className="hover:text-white underline underline-offset-4"
+            >
+              Admin login
+            </Link>
+            <span>
+              Admissions and visa decisions are made by the relevant
+              institutions and authorities.
+            </span>
+          </div>
         </div>
       </footer>
     </div>

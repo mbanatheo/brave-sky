@@ -3,32 +3,53 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AlertCircle, CheckCircle2, Loader2, LogIn } from "lucide-react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  Loader2,
+  LogIn,
+  ShieldCheck,
+} from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { PasswordField } from "@/components/auth/password-field";
 
-function sanitizeRedirect(nextParam: string | null): string {
+interface LoginFormProps {
+  mode?: "client" | "admin";
+}
+
+function sanitizeRedirect(nextParam: string | null, fallback: string): string {
   if (!nextParam || !nextParam.startsWith("/") || nextParam.startsWith("//")) {
-    return "/clients/portal";
+    return fallback;
   }
   return nextParam;
 }
 
+function getInitialError(errorParam: string | null): string | null {
+  if (errorParam === "auth_callback_failed") {
+    return "That verification link has expired or is invalid. Please sign in or request a new link.";
+  }
+  if (errorParam === "admin_required") {
+    return "This account does not have administrator privileges. Sign in with an admin account or use Client login.";
+  }
+  return null;
+}
+
 /**
- * Interactive client login form backed by Supabase email/password auth.
+ * Interactive login form backed by Supabase email/password auth,
+ * supporting both client and verified administrator sign-in flows.
  */
-export function LoginForm() {
+export function LoginForm({ mode = "client" }: LoginFormProps) {
+  const isAdminMode = mode === "admin";
+  const defaultNext = isAdminMode ? "/admin/portal" : "/clients/portal";
+
   const router = useRouter();
   const searchParams = useSearchParams();
-  const nextPath = sanitizeRedirect(searchParams.get("next"));
-  const callbackError = searchParams.get("error");
+  const nextPath = sanitizeRedirect(searchParams.get("next"), defaultNext);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [errorMessage, setErrorMessage] = useState<string | null>(
-    callbackError === "auth_callback_failed"
-      ? "That verification link has expired or is invalid. Please sign in or request a new link."
-      : null,
+  const [errorMessage, setErrorMessage] = useState<string | null>(() =>
+    getInitialError(searchParams.get("error")),
   );
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
   const [canResendConfirmation, setCanResendConfirmation] = useState(false);
@@ -72,6 +93,24 @@ export function LoginForm() {
         return;
       }
 
+      if (isAdminMode) {
+        const verifyRes = await fetch("/api/admin/session", {
+          cache: "no-store",
+        });
+        const verifyData = (await verifyRes.json()) as {
+          authenticated?: boolean;
+          isAdmin?: boolean;
+        };
+
+        if (!verifyRes.ok || !verifyData.isAdmin) {
+          await supabase.auth.signOut();
+          setErrorMessage(
+            "This account is not authorized for the Admin Console. Please use an administrator account or sign in via Client login.",
+          );
+          return;
+        }
+      }
+
       router.push(nextPath);
       router.refresh();
     } catch {
@@ -95,7 +134,7 @@ export function LoginForm() {
         type: "signup",
         email: trimmedEmail,
         options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback?next=/clients/portal`,
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(defaultNext)}`,
         },
       });
       if (error) {
@@ -117,11 +156,14 @@ export function LoginForm() {
     <form onSubmit={handleSubmit} className="space-y-5" noValidate>
       <div>
         <h2 className="text-xl font-semibold text-white">
-          Sign in to your client account
+          {isAdminMode
+            ? "Sign in to the admin console"
+            : "Sign in to your client account"}
         </h2>
         <p className="mt-1 text-sm text-white/70">
-          Access your application progress, document checklist, and adviser
-          updates.
+          {isAdminMode
+            ? "Restricted to authorized BRAVE SKY administrators and advisers."
+            : "Access your application progress, document checklist, and adviser updates."}
         </p>
       </div>
 
@@ -161,7 +203,7 @@ export function LoginForm() {
 
       <div className="space-y-1.5">
         <label htmlFor="email" className="block text-sm font-medium text-white/90">
-          Email address
+          {isAdminMode ? "Administrator email" : "Email address"}
         </label>
         <input
           id="email"
@@ -169,7 +211,7 @@ export function LoginForm() {
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="you@example.com"
+          placeholder={isAdminMode ? "admin@bravesky.com" : "you@example.com"}
           autoComplete="email"
           required
           className="w-full rounded-lg border border-white/20 bg-[#274b3c] px-3.5 py-2.5 text-sm text-white placeholder:text-white/45 focus:border-[#cbe86b] focus:outline-none focus:ring-2 focus:ring-[#cbe86b]/30"
@@ -201,7 +243,12 @@ export function LoginForm() {
         {isSubmitting ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" />
-            Signing in...
+            {isAdminMode ? "Verifying admin access..." : "Signing in..."}
+          </>
+        ) : isAdminMode ? (
+          <>
+            <ShieldCheck className="h-4 w-4" />
+            Sign in as administrator
           </>
         ) : (
           <>
@@ -212,13 +259,35 @@ export function LoginForm() {
       </button>
 
       <div className="pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-sm text-white/75">
-        <span>New to BRAVE SKY?</span>
-        <Link
-          href="/clients/signup"
-          className="font-semibold text-[#cbe86b] hover:text-white underline underline-offset-4"
-        >
-          Create a client account
-        </Link>
+        {isAdminMode ? (
+          <>
+            <span>Looking for the client portal?</span>
+            <Link
+              href="/clients/login"
+              className="font-semibold text-[#cbe86b] hover:text-white underline underline-offset-4"
+            >
+              Go to client login
+            </Link>
+          </>
+        ) : (
+          <>
+            <span>New to BRAVE SKY?</span>
+            <div className="flex items-center gap-4">
+              <Link
+                href="/clients/signup"
+                className="font-semibold text-[#cbe86b] hover:text-white underline underline-offset-4"
+              >
+                Create a client account
+              </Link>
+              <Link
+                href="/admin/login"
+                className="text-xs text-white/65 hover:text-white underline underline-offset-4"
+              >
+                Admin login
+              </Link>
+            </div>
+          </>
+        )}
       </div>
     </form>
   );

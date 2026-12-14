@@ -7,16 +7,20 @@ interface AuthShellProps {
   eyebrow: string;
   title: string;
   subtitle: string;
+  headerAction?: ReactNode;
+  asideExtra?: ReactNode;
   children: ReactNode;
 }
 
 /**
- * Shared two-column BRAVE SKY layout for client authentication screens.
+ * Shared two-column BRAVE SKY layout for client and admin authentication screens.
  */
 export function AuthShell({
   eyebrow,
   title,
   subtitle,
+  headerAction,
+  asideExtra,
   children,
 }: AuthShellProps) {
   return (
@@ -25,6 +29,7 @@ export function AuthShell({
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
           <BrandLogo href="/" variant="dark" />
           <div className="flex items-center gap-3">
+            {headerAction}
             <Link
               href="/"
               className="inline-flex items-center gap-1.5 rounded-lg border border-[#153628]/20 bg-white px-3.5 py-2 text-sm font-medium text-[#153628] transition hover:bg-[#edf2e6]"
@@ -51,39 +56,46 @@ export function AuthShell({
             <p className="text-base leading-relaxed text-white/80">{subtitle}</p>
 
             <div className="space-y-4 pt-4 border-t border-white/15 text-sm text-white/80">
-              <div className="flex items-start gap-3">
-                <ShieldCheck className="h-5 w-5 shrink-0 text-[#cbe86b] mt-0.5" />
-                <p>
-                  Need direct assistance? Call{" "}
-                  <a
-                    href="tel:+250788444437"
-                    className="text-[#cbe86b] underline underline-offset-4 hover:text-white"
-                  >
-                    +250 788 444 437
-                  </a>{" "}
-                  or{" "}
-                  <a
-                    href="https://wa.me/250788444437"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-[#cbe86b] underline underline-offset-4 hover:text-white"
-                  >
-                    chat on WhatsApp
-                  </a>
-                  .
-                </p>
-              </div>
-              <div className="flex items-start gap-3">
-                <MapPin className="h-5 w-5 shrink-0 text-[#cbe86b] mt-0.5" />
-                <p>
-                  Gilugali House, opposite Amahoro Stadium, Remera, Gasabo,
-                  Kigali City, Rwanda
-                </p>
-              </div>
-              <div className="flex items-start gap-3">
-                <Phone className="h-5 w-5 shrink-0 text-[#cbe86b] mt-0.5" />
-                <p>Personal guidance for study, admissions, visas, and work permits.</p>
-              </div>
+              {asideExtra ?? (
+                <>
+                  <div className="flex items-start gap-3">
+                    <ShieldCheck className="h-5 w-5 shrink-0 text-[#cbe86b] mt-0.5" />
+                    <p>
+                      Need direct assistance? Call{" "}
+                      <a
+                        href="tel:+250788444437"
+                        className="text-[#cbe86b] underline underline-offset-4 hover:text-white"
+                      >
+                        +250 788 444 437
+                      </a>{" "}
+                      or{" "}
+                      <a
+                        href="https://wa.me/250788444437"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-[#cbe86b] underline underline-offset-4 hover:text-white"
+                      >
+                        chat on WhatsApp
+                      </a>
+                      .
+                    </p>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <MapPin className="h-5 w-5 shrink-0 text-[#cbe86b] mt-0.5" />
+                    <p>
+                      Gilugali House, opposite Amahoro Stadium, Remera, Gasabo,
+                      Kigali City, Rwanda
+                    </p>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <Phone className="h-5 w-5 shrink-0 text-[#cbe86b] mt-0.5" />
+                    <p>
+                      Personal guidance for study, admissions, visas, and work
+                      permits.
+                    </p>
+                  </div>
+                </>
+              )}
             </div>
           </div>
 
